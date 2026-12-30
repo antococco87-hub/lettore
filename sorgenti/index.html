@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Il mio lettore</title>
+<meta name="claude:search" content="Lettore personale di PDF e libri in italiano: libreria con copertine, lettura di PDF, EPUB, Word, testo, pagine web salvate, fumetti CBZ e immagini. Si può evidenziare, disegnare, firmare, compilare moduli, unire e dividere i PDF e salvarli, ordinare i libri in cartelle, fare la copia di sicurezza, cercare nel testo, mettere segnalibri e far leggere ad alta voce. Fascia rosso vino e accento giallo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#190e11);--ink:light-dark(#24121a,#f6ebee);--soft:light-dark(#6b5560,#c3a9b1);--line:light-dark(#e6d9dd,#432a32);--panel:light-dark(#fbf4f6,#26161b);--wine:#6d1526;--link:light-dark(#8a1b30,#ff9db0);--sun:#f7bd37;--ui:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;--book:Literata,Georgia,"Times New Roman",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 14px}
+button:hover{background:var(--panel)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}
+input[type=range]{padding:0;border:0;accent-color:var(--wine)}
+.main{background:var(--sun);border-color:var(--sun);color:#2c0a12;font-weight:700}
+.main:hover{background:#ffd068}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* libreria */
+#lib{height:100%;overflow:auto}
+#top{background:var(--wine);color:#fff;padding:30px max(4vw,16px) 26px}
+#top>div,#shelf{max-width:1200px;margin:auto}
+h1{font:700 clamp(34px,5vw,50px)/1.05 var(--book);margin:0 0 8px}
+#top p{margin:0 0 20px;max-width:60ch}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .main{padding:0 24px;min-height:50px;font-size:17px}
+.acts input,.acts select{background:#fff;color:#24121a;border-color:#fff;min-height:50px}
+.acts input{flex:1 1 180px;max-width:340px}
+#shelf{padding:28px 0 60px;width:calc(100% - max(8vw,32px));display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:28px 20px}
+.b{position:relative;display:flex;flex-direction:column}
+.b .open{all:unset;cursor:pointer;display:block}
+.b .open:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+.cov{aspect-ratio:3/4;border-radius:3px 8px 8px 3px;overflow:hidden;position:relative;box-shadow:0 1px 2px #0004,0 8px 18px #0003;background:#fff;color:#fff}
+.cov img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.cov::after{content:"";position:absolute;inset:0 auto 0 0;width:9px;background:linear-gradient(90deg,#0003,#fff3 60%,#0002)}
+.cov b{position:absolute;inset:0;padding:20px 14px 14px 22px;font:600 18px/1.2 var(--book);overflow:hidden;overflow-wrap:anywhere}
+.cov i{position:absolute;right:8px;bottom:8px;background:#24121a;color:#fff;font:600 13px/1 var(--ui);padding:5px 7px;border-radius:4px}
+.b h2{font:600 15px/1.3 var(--ui);margin:12px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.bar s{display:block;height:100%;background:var(--sun)}
+.st{font-size:14px;color:var(--soft);margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row button{flex:1 1 auto;padding:0 4px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px}
+.row svg.i{width:17px;height:17px}.bin{color:var(--link)}
+#none{grid-column:1/-1;color:var(--soft)}
+#drop{position:fixed;inset:0;z-index:50;background:#6d1526e8;color:#fff;display:grid;place-items:center;font:700 34px var(--book);pointer-events:none}
+
+/* lettura */
+#read{height:100%;display:flex;flex-direction:column}
+header{background:var(--wine);color:#fff;display:flex;align-items:center;gap:4px;padding:4px 8px}
+header button{background:none;border:0;padding:0 10px;display:flex;align-items:center;gap:7px}
+header button:hover,header button[aria-pressed=true]{background:#ffffff26}
+#title{flex:1;font:600 17px/1.2 var(--book);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 6px}
+#tools,#foot,#voice{display:flex;align-items:center;gap:4px;padding:3px 8px;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+#foot>span{white-space:nowrap;flex:none}
+#view.pdf[data-look=notte]{background:#0b0809}
+#foot{border:0;border-top:1px solid var(--line);justify-content:center}
+#tools button,#foot button,#voice button{border:0;padding:0 10px;display:flex;align-items:center;gap:6px;flex:none;font-size:15px}
+#tools button[aria-pressed=true]{background:var(--sun);color:#2c0a12}
+.sw{width:30px;min-height:30px!important;height:30px;padding:0!important;border-radius:50%;border:2px solid var(--line)!important}
+.sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+#cols{flex:none;display:flex;gap:9px;padding:6px 8px}
+#num{width:70px;text-align:center;min-height:38px;padding:0 4px}
+#voice{background:var(--sun);color:#2c0a12;border:0;gap:8px}
+#voice button{background:#fff6;}#voice select{background:#fff;color:#24121a;max-width:220px;min-height:38px;flex:0 1 auto}
+#mid{flex:1;display:flex;min-height:0;position:relative}
+#view{flex:1;overflow:auto;background:light-dark(#d9ccd0,#0f080a);position:relative;outline:0}
+#side{width:310px;border-right:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;flex:none}
+#tabs{display:flex}#tabs button{flex:1;border:0;border-radius:0;border-bottom:3px solid var(--line);padding:0 4px}#tabs button[aria-selected=true]{border-color:var(--wine);font-weight:700}
+#list{overflow:auto;flex:1;padding:8px}
+#list button.go{display:block;width:100%;text-align:left;border:0;padding:10px;font-size:15px;line-height:1.35;overflow-wrap:anywhere;height:auto}
+#list small{color:var(--soft);font-size:13px;display:block}
+#list mark{background:var(--sun);color:#2c0a12}
+#list .mk{display:flex}#list .mk .x{border:0;padding:0 10px}
+#find{display:flex;gap:6px;padding:4px 2px 10px}#find input{flex:1}
+@media(max-width:760px){#side{position:absolute;inset:0;width:auto;z-index:8;border:0}header button span,#foot button span{display:none}#top{padding-top:22px}#shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* cartelle, pagine, moduli, firma */
+#bak{background:none;color:#fff;border-color:#ffffff80;min-height:50px}#bak:hover{background:#ffffff26}
+#dirs{display:flex;gap:8px;overflow-x:auto;max-width:1200px;width:calc(100% - max(8vw,32px));margin:20px auto 0;padding:4px}#dirs button{flex:none}#dirs button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff;font-weight:600}
+#pg{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}
+#pgTitle{flex:1;font:600 17px/1.2 var(--book);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 6px}
+#pg header .main{background:var(--sun)}#pg header .main:disabled{opacity:.5}
+#pgBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}#pgBar button{padding:0 10px;font-size:15px}#pgN{flex:1 1 190px;font-weight:600}
+#pgGrid{grid-auto-rows:max-content;flex:1;overflow:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;align-content:start}
+.pp{height:auto;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--panel)}.pp[aria-pressed=true]{outline:4px solid var(--sun);outline-offset:-1px;font-weight:700}
+.th{flex:none;width:100%;height:auto;aspect-ratio:1;position:relative;overflow:hidden}.th canvas{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;box-shadow:0 1px 4px #0005}
+.fld{position:absolute;z-index:3;margin:0;min-height:0;padding:0 2px;border:1px solid #6d152680;border-radius:2px;background:#fff6cf;color:#111;line-height:1.15;resize:none;font-family:Helvetica,Arial,sans-serif}.fld[type=checkbox],.fld[type=radio]{accent-color:var(--wine)}
+#shp{min-height:38px;flex:none}#sg{width:100%;background:#fff;border:2px dashed var(--line);border-radius:8px;touch-action:none;display:block;margin-bottom:14px}
+#toast{white-space:pre-line}
+
+/* PDF */
+#pages{padding:14px;display:flex;flex-direction:column;align-items:center;gap:14px;width:max-content;min-width:100%}
+.page{position:relative;background:#fff;box-shadow:0 1px 6px #0005;flex:none;overflow:hidden}
+.sheet,.sheet>*,.lay{position:absolute;inset:0}
+.sheet canvas{width:100%;height:100%}
+.sheet svg{width:100%;height:100%;overflow:hidden}
+.hl{mix-blend-mode:multiply;opacity:.55}
+.lay{touch-action:none;z-index:4;cursor:crosshair}
+.lnk a{position:absolute;z-index:3}
+[data-look=sera] .sheet{filter:sepia(.55) brightness(.94)}
+[data-look=notte] .sheet{filter:invert(.92) hue-rotate(180deg)}
+[data-look=notte] .page{background:#141414}
+.textLayer{position:absolute;inset:0;overflow:clip;line-height:1;text-align:initial;text-size-adjust:none;-webkit-text-size-adjust:none;transform-origin:0 0;z-index:2}
+.textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
+.textLayer span.markedContent{top:0;height:0}
+.textLayer[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
+.textLayer[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
+.textLayer[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
+.textLayer ::selection{background:#f7bd3780}
+::highlight(voce){background:#f7bd3799;color:inherit}
+.textLayer ::highlight(voce){background:#f7bd3780}
+
+/* libri */
+article{max-width:720px;margin:0 auto;padding:34px max(5vw,20px) 60px;min-height:100%;font:var(--fs,19px)/var(--lh,1.65) var(--ff,var(--book));background:var(--pg);color:var(--tx);overflow-wrap:anywhere}
+#view.txt{background:var(--pg)}
+#view[data-look=giorno]{--pg:#fff;--tx:#201417;--al:#8a1b30}#view[data-look=sera]{--pg:#f3e4c8;--tx:#3d2b1b;--al:#7a2a10}#view[data-look=notte]{--pg:#141012;--tx:#d9cfd1;--al:#ff9db0}
+article a{color:var(--al)}article h1,article h2,article h3{line-height:1.2}article h1{font-size:1.7em}
+article img{max-width:100%;height:auto;display:block;margin:1em auto}article p.pre{white-space:pre-wrap}
+article table{display:block;overflow-x:auto;border-collapse:collapse}article td,article th{border:1px solid #8886;padding:6px 10px}article pre{overflow-x:auto;font-size:.8em}
+article.pic{max-width:1000px;padding:0}article.pic img{margin:0 auto}
+
+#sel{position:fixed;z-index:20;display:flex;gap:2px;background:#24121a;color:#fff;border-radius:10px;padding:3px}
+#sel button{background:none;border:0;font-size:15px}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:24px;width:min(440px,calc(100vw - 32px));box-shadow:0 20px 60px #0008}
+dialog::backdrop{background:#24060d99}
+dialog h2{font:700 24px/1.2 var(--book);margin:0 0 10px}dialog p{margin:0 0 14px}
+dialog input:not([type=range]),dialog select{width:100%;margin-bottom:14px}
+dialog label{display:block;font-weight:600;margin-bottom:12px}dialog label input,dialog label select{display:block;width:100%;font-weight:400}
+.end{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:60;background:#24121a;color:#fff;padding:12px 18px;border-radius:10px;max-width:calc(100vw - 32px);width:max-content}
+#busy{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:var(--bg);font:600 20px var(--book);text-align:center;padding:20px}
+</style></head><body>
+
+<div id="lib">
+ <section id="top"><div>
+  <h1>Il mio lettore</h1>
+  <p>PDF, libri EPUB, documenti Word, testi, pagine web salvate, fumetti CBZ e immagini, con il segno dove sei rimasto.</p>
+  <div class="acts"><button class="main" id="pick">Apri un file</button><input id="q" type="search" placeholder="Cerca un titolo" aria-label="Cerca un titolo"><select id="sort" aria-label="Ordina"><option value="opened">Ultimi letti</option><option value="added">Ultimi aggiunti</option><option value="title">Titolo</option></select><button id="bak">Copia di sicurezza</button></div>
+ </div></section>
+ <nav id="dirs" aria-label="Cartelle" hidden></nav>
+ <main id="shelf"></main>
+</div>
+<input id="file" type="file" multiple hidden>
+
+<div id="read" hidden>
+ <header>
+  <button id="back" aria-label="Torna alla libreria"></button>
+  <div id="title"></div>
+  <button id="bPanel" aria-pressed="false" aria-label="Indice e ricerca"></button>
+  <button id="bVoice" aria-pressed="false" aria-label="Ascolta"></button>
+  <button id="bLook" aria-label="Aspetto"></button>
+  <button id="bSave" aria-label="Salva"></button>
+ </header>
+ <div id="tools"></div>
+ <div id="voice" hidden><button id="vPlay">Pausa</button><button id="vPrev">Frase prima</button><button id="vNext">Frase dopo</button><select id="vRate" aria-label="Velocità"><option value=".75">Lenta</option><option value="1">Normale</option><option value="1.25">Svelta</option><option value="1.5">Veloce</option><option value="2">Doppia</option></select><select id="vName" aria-label="Voce"></select><select id="vOff" aria-label="Spegnimento automatico"><option value="0">Senza limite</option><option value="15">Ferma dopo 15 minuti</option><option value="30">Ferma dopo 30 minuti</option><option value="60">Ferma dopo 60 minuti</option></select><button id="vStop">Chiudi</button></div>
+ <div id="mid">
+  <aside id="side" hidden><div id="tabs" role="tablist"><button role="tab" data-t="idx">Indice</button><button role="tab" data-t="find">Cerca</button><button role="tab" data-t="marks">Segni</button></div><div id="list"></div></aside>
+  <div id="view" tabindex="0"></div>
+  <div id="busy" hidden></div>
+ </div>
+ <div id="foot"></div>
+</div>
+<div id="pg" hidden>
+ <header><button id="pgX">Chiudi</button><div id="pgTitle"></div><button class="main" id="pgOk">Crea con tutte</button></header>
+ <div id="pgBar"><span id="pgN"></span><button id="pgAll">Tutte</button><button id="pgL" data-sel>Sposta indietro</button><button id="pgR" data-sel>Sposta avanti</button><button id="pgTo" data-sel>Sposta a…</button><button id="pgRot" data-sel>Ruota</button><button id="pgDel" data-sel>Togli</button><button id="pgAdd">Aggiungi un altro PDF</button></div>
+ <div id="pgGrid"></div>
+</div>
+<div id="sel" hidden><button id="sHl">Evidenzia</button><button id="sCopy">Copia</button><button id="sSay">Ascolta da qui</button></div>
+<div id="drop" hidden>Lascia qui i file</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+
+<script src="lib/purify.js"></script>
+<script src="lib/marked.js"></script>
+<script src="lib/jszip.js"></script>
+<script src="lib/pdf.js"></script>
+<script src="app.js"></script>
+</body></html>
