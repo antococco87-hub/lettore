@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><string name="nome">Il mio lettore</string><color name="vino">#6d1526</color>
+<style name="Tema" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar"><item name="android:statusBarColor">@color/vino</item><item name="android:windowBackground">@color/vino</item></style>
+</resources>

@@ -390,8 +390,9 @@ async function bakePdf(b, buf) {
 let dl = null; window.claude?.use?.('downloads').then(x => dl = x, () => {});
 async function saveFile(name, make, type) {
   let h;
-  if (!window.claude?.use && window.showSaveFilePicker) { try { h = await showSaveFilePicker({ suggestedName: name }); } catch (e) { if (e.name === 'AbortError') return false; } }
+  if (!window.claude?.use && !window.lettoreSalva && window.showSaveFilePicker) { try { h = await showSaveFilePicker({ suggestedName: name }); } catch (e) { if (e.name === 'AbortError') return false; } }
   const blob = new Blob([await make()], { type });
+  if (window.lettoreSalva) return window.lettoreSalva(name, blob);
   if (h) { const w = await h.createWritable(); await w.write(blob); await w.close(); return true; }
   if (window.claude?.use) {
     dl ??= await Promise.race([window.claude.use('downloads'), wait(6000)]);
@@ -707,7 +708,7 @@ Se trovi un PDF su internet, prima scaricalo e poi aprilo da qui. I libri compra
 
 ## Aprire un file da fuori
 
-Vale per il lettore installato. Su Android tocca **Condividi** sul file e scegli Lettore. Sul computer, con Chrome o Edge, usa **Apri con**.
+Vale per il lettore installato. Con l'applicazione Android tocca il file, poi **Apri con** e scegli Il mio lettore. Con la versione installata da Chrome tocca **Condividi** e scegli Lettore. Sul computer, con Chrome o Edge, usa **Apri con**.
 
 ## Leggere
 

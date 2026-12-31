@@ -4,10 +4,14 @@ Lettore di PDF, EPUB, Word, testi, pagine web salvate, fumetti CBZ e immagini. S
 
 **Indirizzo per installarlo:** https://antococco87-hub.github.io/lettore/
 
+**Applicazione Android (compare in «Apri con»):** https://antococco87-hub.github.io/lettore/lettore.apk
+
 ## Contenuto
 
 - `docs/`: la versione installabile, servita da GitHub Pages.
 - `sorgenti/`: la pagina, il programma e le librerie. `node sorgenti/crea-versione-unica.mjs` rigenera i file in `sorgenti/telefono/` (da copiare in `docs/`) e il file unico per il computer.
+
+- `sorgenti/android/`: l'applicazione Android; `costruisci.sh` la ricostruisce. La chiave di firma non è nel deposito.
 
 ## Librerie usate
 

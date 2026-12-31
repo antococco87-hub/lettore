@@ -33,3 +33,10 @@ async function ricevi(req) {
 }
 self.addEventListener('fetch', e => { if (e.request.method === 'POST' && new URL(e.request.url).pathname.endsWith('/ricevi')) return e.respondWith(ricevi(e.request)); if (e.request.method === 'GET' && new URL(e.request.url).origin === location.origin) e.respondWith(caches.open(C).then(async c => (e.request.mode === 'navigate' ? await c.match('./') : await c.match(e.request)) || fetch(e.request))); });
 `);
+
+// Pagina dentro l'applicazione Android: la stessa, più il collegamento con il telefono.
+if (fs.existsSync(new URL('android/ponte.js', d))) {
+  fs.mkdirSync(new URL('android/assets/', d), { recursive: true });
+  const k = h.lastIndexOf('<script>');
+  fs.writeFileSync(new URL('android/assets/index.html', d), h.slice(0, k) + `<script>${safe(r('android/ponte.js'))}</script>\n` + h.slice(k));
+}

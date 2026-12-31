@@ -2,3 +2,8 @@ sorgenti/Il mio lettore.html
 sorgenti/telefono/index.html
 sorgenti/telefono/sw.js
 sorgenti/telefono/app.webmanifest
+sorgenti/android/assets/
+sorgenti/android/lettore.apk
+*.jks
+parola.txt
+chiave-android*
