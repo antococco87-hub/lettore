@@ -705,6 +705,10 @@ Tocca **Apri un file** e scegli uno o più file, oppure trascinali sulla pagina.
 
 Se trovi un PDF su internet, prima scaricalo e poi aprilo da qui. I libri comprati con la protezione del venditore e quelli per Kindle non si aprono.
 
+## Aprire un file da fuori
+
+Vale per il lettore installato. Su Android tocca **Condividi** sul file e scegli Lettore. Sul computer, con Chrome o Edge, usa **Apri con**.
+
 ## Leggere
 
 Il lettore ricorda dove sei arrivato. In basso cambi pagina e metti un segnalibro. In alto trovi l'indice, la ricerca, l'aspetto giorno, sera e notte e il salvataggio.
@@ -734,6 +738,15 @@ I file restano dentro il navigatore di questo dispositivo e non passano da un di
   let seen; try { seen = localStorage.lettoreGuida; } catch {}
   if (!books.length && !seen) { try { await addFile(new File([GUIDE], 'Guida rapida.md'), true); localStorage.lettoreGuida = 1; } catch {} }
   shelf(); if (!await db()) toast('Il navigatore non permette di conservare i file: la libreria si svuoterà alla chiusura.', 9000);
+  // file arrivati da «Condividi» (telefono) o da «Apri con» (computer), solo nella versione installata
+  try {
+    if (/^http/.test(location.protocol) && await caches.has('ricevuti')) {
+      const c = await caches.open('ricevuti'), fs = [];
+      for (const k of await c.keys()) { const a = await c.match(k); fs.push(new File([await a.blob()], decodeURIComponent(a.headers.get('x-nome')))); }
+      await caches.delete('ricevuti'); if (fs.length) await addFiles(fs);
+    }
+  } catch (e) { console.warn(e); toast('Non sono riuscito ad aprire il file ricevuto: aprilo da «Apri un file».', 8000); }
+  window.launchQueue?.setConsumer(async l => { if (l.files?.length) try { await addFiles(await Promise.all(l.files.map(h => h.getFile()))); } catch { toast('Non sono riuscito ad aprire il file: aprilo da «Apri un file».', 8000); } });
   const hot = window.claude?.hot; hot?.snapshot?.(() => ({ id: cur?.b.id })); if (hot?.ready) hot.ready(d => d?.id && openBook(d.id)); else if (hot?.data?.id) openBook(hot.data.id);
 })();
 }

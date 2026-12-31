@@ -14,10 +14,22 @@ const out = f => new URL('telefono/' + f, d);
 const p = h.replace('</title>', '</title>\n<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icona-180.png"><meta name="theme-color" content="#6d1526"><meta name="apple-mobile-web-app-title" content="Lettore">')
   .replace(/<\/body><\/html>\s*$/, "<script>navigator.serviceWorker?.register('sw.js')</script>\n</body></html>\n");
 fs.writeFileSync(out('index.html'), p);
-fs.writeFileSync(out('app.webmanifest'), JSON.stringify({ name: 'Il mio lettore', short_name: 'Lettore', lang: 'it', start_url: './', scope: './', display: 'standalone', background_color: '#6d1526', theme_color: '#6d1526', icons: [192, 512].map(n => ({ src: `icona-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any' })) }, null, 1));
+const TIPI = { 'application/pdf': ['.pdf'], 'application/epub+zip': ['.epub'], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'], 'text/plain': ['.txt'], 'text/markdown': ['.md'], 'application/vnd.comicbook+zip': ['.cbz'] };
+fs.writeFileSync(out('app.webmanifest'), JSON.stringify({ name: 'Il mio lettore', short_name: 'Lettore', lang: 'it', start_url: './', scope: './', display: 'standalone', background_color: '#6d1526', theme_color: '#6d1526',
+  launch_handler: { client_mode: 'navigate-existing' },
+  file_handlers: [{ action: './', accept: TIPI }],
+  share_target: { action: './ricevi', method: 'POST', enctype: 'multipart/form-data', params: { files: [{ name: 'file', accept: [...Object.keys(TIPI), ...Object.values(TIPI).flat(), 'image/*'] }] } },
+  icons: [192, 512].map(n => ({ src: `icona-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any' })) }, null, 1));
 fs.writeFileSync(out('sw.js'), `const C = 'lettore-${createHash('sha256').update(p).digest('hex').slice(0, 10)}';
 const F = ['./', 'app.webmanifest', 'icona-180.png', 'icona-192.png', 'icona-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('lettore-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
-self.addEventListener('fetch', e => { if (e.request.method === 'GET' && new URL(e.request.url).origin === location.origin) e.respondWith(caches.open(C).then(async c => (e.request.mode === 'navigate' ? await c.match('./') : await c.match(e.request)) || fetch(e.request))); });
+async function ricevi(req) {
+  try {
+    const c = await caches.open('ricevuti'); let n = 0;
+    for (const f of (await req.formData()).getAll('file')) if (f instanceof File) await c.put('./ricevuto-' + Date.now() + '-' + n++, new Response(f, { headers: { 'x-nome': encodeURIComponent(f.name || 'Senza nome') } }));
+  } catch {}
+  return Response.redirect('./', 303);
+}
+self.addEventListener('fetch', e => { if (e.request.method === 'POST' && new URL(e.request.url).pathname.endsWith('/ricevi')) return e.respondWith(ricevi(e.request)); if (e.request.method === 'GET' && new URL(e.request.url).origin === location.origin) e.respondWith(caches.open(C).then(async c => (e.request.mode === 'navigate' ? await c.match('./') : await c.match(e.request)) || fetch(e.request))); });
 `);
